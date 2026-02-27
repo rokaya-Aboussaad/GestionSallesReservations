@@ -1,0 +1,44 @@
+
+<!-- templates/equipements/liste.html -->
+{% extends 'base.html' %}
+
+{% block title %}Liste des Équipements{% endblock %}
+
+{% block content %}
+<h1>🛠️ Liste des Équipements</h1>
+
+<a href="{% url 'ajouter_equipement' %}" class="btn btn-success">➕ Ajouter un équipement</a>
+
+{% if equipements %}
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Présent dans</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for equipement in equipements %}
+        <tr>
+            <td><strong>{{ equipement.nom }}</strong></td>
+            <td>{{ equipement.description|default:"—" }}</td>
+            <td>
+                <span class="badge badge-info">{{ equipement.nb_salles }} salle(s)</span>
+            </td>
+            <td>
+                <a href="{% url 'modifier_equipement' equipement.uid %}" class="btn btn-warning" style="padding: 8px 16px; font-size: 14px;">✏️ Modifier</a>
+                <a href="{% url 'supprimer_equipement' equipement.uid %}" class="btn btn-danger" style="padding: 8px 16px; font-size: 14px;" onclick="return confirm('Supprimer cet équipement ?')">🗑️ Supprimer</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info" style="margin-top: 20px;">
+    Aucun équipement. <a href="{% url 'ajouter_equipement' %}">Créez-en un !</a>
+</div>
+{% endif %}
+
+{% endblock %}

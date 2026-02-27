@@ -1,0 +1,61 @@
+<!-- templates/salles/liste.html -->
+{% extends 'base.html' %}
+
+{% block title %}Liste des Salles{% endblock %}
+
+{% block content %}
+<h1>🚪 Liste des Salles</h1>
+
+<a href="{% url 'ajouter_salle' %}" class="btn btn-success">➕ Ajouter une salle</a>
+
+{% if salles %}
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Bâtiment</th>
+            <th>Étage</th>
+            <th>Type</th>
+            <th>Capacité</th>
+            <th>Équipements</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for salle in salles %}
+        <tr>
+            <td><strong>{{ salle.nom }}</strong></td>
+            <td>{{ salle.batiment_obj.nom|default:"—" }}</td>
+            <td>{{ salle.etage }}</td>
+            <td>{{ salle.type_salle }}</td>
+            <td>{{ salle.capacite }} pers.</td>
+            <td>
+                {% if salle.equipements_list %}
+                    <span class="badge badge-info">{{ salle.equipements_list|length }}</span>
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            <td>
+                {% if salle.has_reservations %}
+                <span class="badge badge-danger">🔴 {{ salle.reservations_count }} rés.</span>
+                {% else %}
+                <span class="badge badge-success">🟢 Disponible</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'modifier_salle' salle.uid %}" class="btn btn-warning" style="padding: 8px 16px; font-size: 14px;">✏️</a>
+                <a href="{% url 'supprimer_salle' salle.uid %}" class="btn btn-danger" style="padding: 8px 16px; font-size: 14px;" onclick="return confirm('Supprimer cette salle ?{% if salle.has_reservations %}\n⚠️ Cette salle a {{ salle.reservations_count }} réservation(s) !{% endif %}')">🗑️</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info" style="margin-top: 20px;">
+    Aucune salle. <a href="{% url 'ajouter_salle' %}">Créez-en une !</a>
+</div>
+{% endif %}
+
+{% endblock %}

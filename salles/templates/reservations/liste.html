@@ -1,0 +1,57 @@
+<!-- templates/reservations/liste.html -->
+{% extends 'base.html' %}
+
+{% block title %}Liste des Réservations{% endblock %}
+
+{% block content %}
+<h1>📅 Liste des Réservations</h1>
+
+<a href="{% url 'ajouter_reservation' %}" class="btn btn-success">📝 Nouvelle réservation</a>
+
+{% if reservations %}
+<table>
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Salle</th>
+            <th>Responsable</th>
+            <th>Date début</th>
+            <th>Date fin</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reservation in reservations %}
+        <tr>
+            <td><strong>{{ reservation.titre }}</strong></td>
+            <td>{{ reservation.salle_obj.nom|default:"—" }}</td>
+            <td>{{ reservation.responsable }}</td>
+            <td>{{ reservation.date_debut|date:"d/m/Y H:i" }}</td>
+            <td>{{ reservation.date_fin|date:"d/m/Y H:i" }}</td>
+            <td>
+                {% if reservation.statut == "Confirmée" %}
+                <span class="badge badge-success">✅ {{ reservation.statut }}</span>
+                {% elif reservation.statut == "En attente" %}
+                <span class="badge badge-info">⏳ {{ reservation.statut }}</span>
+                {% elif reservation.statut == "Annulée" %}
+                <span class="badge badge-danger">❌ {{ reservation.statut }}</span>
+                {% else %}
+                <span class="badge">{{ reservation.statut }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'modifier_reservation' reservation.uid %}" class="btn btn-warning" style="padding: 8px 16px; font-size: 14px;">✏️</a>
+                <a href="{% url 'supprimer_reservation' reservation.uid %}" class="btn btn-danger" style="padding: 8px 16px; font-size: 14px;" onclick="return confirm('Supprimer cette réservation ?')">🗑️</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info" style="margin-top: 20px;">
+    Aucune réservation. <a href="{% url 'ajouter_reservation' %}">Créez-en une !</a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,74 @@
+<!-- templates/salles/modifier.html -->
+{% extends 'base.html' %}
+
+{% block title %}Modifier une Salle{% endblock %}
+
+{% block content %}
+<h1>✏️ Modifier la Salle: {{ salle.nom }}</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label>Nom de la salle</label>
+        <input type="text" value="{{ salle.nom }}" disabled style="background: #e9ecef;">
+        <small>Le nom ne peut pas être modifié</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Bâtiment *</label>
+        <select name="batiment" required>
+            <option value="">-- Sélectionnez un bâtiment --</option>
+            {% for batiment in batiments %}
+            <option value="{{ batiment.uid }}" {% if salle.batiment_actuel and batiment.uid == salle.batiment_actuel.uid %}selected{% endif %}>
+                {{ batiment.nom }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Type de salle *</label>
+        <select name="type_salle" required>
+            <option value="Standard" {% if salle.type_salle == "Standard" %}selected{% endif %}>Standard</option>
+            <option value="Amphithéâtre" {% if salle.type_salle == "Amphithéâtre" %}selected{% endif %}>Amphithéâtre</option>
+            <option value="Salle de cours" {% if salle.type_salle == "Salle de cours" %}selected{% endif %}>Salle de cours</option>
+            <option value="Salle de réunion" {% if salle.type_salle == "Salle de réunion" %}selected{% endif %}>Salle de réunion</option>
+            <option value="Laboratoire" {% if salle.type_salle == "Laboratoire" %}selected{% endif %}>Laboratoire</option>
+            <option value="Atelier" {% if salle.type_salle == "Atelier" %}selected{% endif %}>Atelier</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Capacité *</label>
+        <input type="number" name="capacite" required min="1" value="{{ salle.capacite }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Étage *</label>
+        <input type="number" name="etage" required value="{{ salle.etage }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Équipements</label>
+        <div style="border: 1px solid #e0e0e0; padding: 15px; border-radius: 8px; max-height: 200px; overflow-y: auto;">
+            {% for equipement in equipements %}
+            <div style="margin-bottom: 8px;">
+                <label style="font-weight: normal; cursor: pointer;">
+                    <input type="checkbox" name="equipements" value="{{ equipement.uid }}" 
+                           {% for eq_actuel in salle.equipements_actuels %}
+                               {% if eq_actuel.uid == equipement.uid %}checked{% endif %}
+                           {% endfor %}
+                           style="width: auto; margin-right: 8px;">
+                    {{ equipement.nom }}
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-success">✅ Enregistrer</button>
+    <a href="{% url 'liste_salles' %}" class="btn">❌ Annuler</a>
+</form>
+
+{% endblock %}

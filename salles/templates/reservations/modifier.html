@@ -1,0 +1,56 @@
+<!-- templates/reservations/modifier.html -->
+{% extends 'base.html' %}
+
+{% block title %}Modifier une Réservation{% endblock %}
+
+{% block content %}
+<h1>✏️ Modifier la Réservation</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label>Titre *</label>
+        <input type="text" name="titre" required value="{{ reservation.titre }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Salle *</label>
+        <select name="salle" required>
+            {% for salle in salles %}
+            <option value="{{ salle.uid }}" {% if reservation.salle_actuelle and salle.uid == reservation.salle_actuelle.uid %}selected{% endif %}>
+                {{ salle.nom }} ({{ salle.type_salle }} - {{ salle.capacite }} pers.)
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Date et heure de début *</label>
+        <input type="datetime-local" name="date_debut" required value="{{ reservation.date_debut|date:'Y-m-d\TH:i' }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Date et heure de fin *</label>
+        <input type="datetime-local" name="date_fin" required value="{{ reservation.date_fin|date:'Y-m-d\TH:i' }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Responsable *</label>
+        <input type="text" name="responsable" required value="{{ reservation.responsable }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Statut *</label>
+        <select name="statut" required>
+            <option value="Confirmée" {% if reservation.statut == "Confirmée" %}selected{% endif %}>Confirmée</option>
+            <option value="En attente" {% if reservation.statut == "En attente" %}selected{% endif %}>En attente</option>
+            <option value="Annulée" {% if reservation.statut == "Annulée" %}selected{% endif %}>Annulée</option>
+        </select>
+    </div>
+    
+    <button type="submit" class="btn btn-success">✅ Enregistrer</button>
+    <a href="{% url 'liste_reservations' %}" class="btn">❌ Annuler</a>
+</form>
+
+{% endblock %}

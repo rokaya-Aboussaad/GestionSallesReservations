@@ -1,0 +1,26 @@
+<!-- templates/batiments/modifier.html -->
+{% extends 'base.html' %}
+
+{% block title %}Modifier un Bâtiment{% endblock %}
+
+{% block content %}
+<h1>✏️ Modifier le Bâtiment: {{ batiment.nom }}</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label>Nom du bâtiment *</label>
+        <input type="text" name="nom" required value="{{ batiment.nom }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="4">{{ batiment.description }}</textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-success">✅ Enregistrer</button>
+    <a href="{% url 'liste_batiments' %}" class="btn">❌ Annuler</a>
+</form>
+
+{% endblock %}

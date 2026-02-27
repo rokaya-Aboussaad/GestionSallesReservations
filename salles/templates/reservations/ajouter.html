@@ -1,0 +1,65 @@
+<!-- templates/reservations/ajouter.html -->
+{% extends 'base.html' %}
+
+{% block title %}Ajouter une Réservation{% endblock %}
+
+{% block content %}
+<h1>📝 Nouvelle Réservation</h1>
+
+{% if not salles %}
+<div class="alert alert-warning">
+    ⚠️ Aucune salle disponible. <a href="{% url 'ajouter_salle' %}">Ajoutez d'abord une salle.</a>
+</div>
+{% else %}
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label>Titre *</label>
+        <input type="text" name="titre" required placeholder="Ex: Réunion d'équipe" value="{{ form_data.titre }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Salle *</label>
+        <select name="salle" required>
+            <option value="">-- Sélectionnez une salle --</option>
+            {% for salle in salles %}
+            <option value="{{ salle.uid }}" {% if form_data.salle == salle.uid %}selected{% endif %}>
+                {{ salle.nom }} ({{ salle.type_salle }} - {{ salle.capacite }} pers.)
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Date et heure de début *</label>
+        <input type="datetime-local" name="date_debut" required value="{{ form_data.date_debut }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Date et heure de fin *</label>
+        <input type="datetime-local" name="date_fin" required value="{{ form_data.date_fin }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Responsable *</label>
+        <input type="text" name="responsable" required placeholder="Ex: Jean Dupont" value="{{ form_data.responsable }}">
+    </div>
+    
+    <div class="form-group">
+        <label>Statut *</label>
+        <select name="statut" required>
+            <option value="Confirmée" {% if form_data.statut == "Confirmée" or not form_data %}selected{% endif %}>Confirmée</option>
+            <option value="En attente" {% if form_data.statut == "En attente" %}selected{% endif %}>En attente</option>
+            <option value="Annulée" {% if form_data.statut == "Annulée" %}selected{% endif %}>Annulée</option>
+        </select>
+    </div>
+    
+    <button type="submit" class="btn btn-success">✅ Réserver</button>
+    <a href="{% url 'liste_reservations' %}" class="btn">❌ Annuler</a>
+</form>
+
+{% endif %}
+
+{% endblock %}

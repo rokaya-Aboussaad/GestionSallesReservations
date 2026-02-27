@@ -1,0 +1,79 @@
+<!-- templates/salles/ajouter.html -->
+{% extends 'base.html' %}
+
+{% block title %}Ajouter une Salle{% endblock %}
+
+{% block content %}
+<h1>➕ Ajouter une Nouvelle Salle</h1>
+
+{% if not batiments %}
+<div class="alert alert-warning">
+    ⚠️ Aucun bâtiment disponible. <a href="{% url 'ajouter_batiment' %}">Ajoutez d'abord un bâtiment.</a>
+</div>
+{% else %}
+
+<form method="POST">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label>Nom de la salle *</label>
+        <input type="text" name="nom" required placeholder="Ex: Amphi A1">
+    </div>
+    
+    <div class="form-group">
+        <label>Bâtiment *</label>
+        <select name="batiment" required>
+            <option value="">-- Sélectionnez un bâtiment --</option>
+            {% for batiment in batiments %}
+            <option value="{{ batiment.uid }}">{{ batiment.nom }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Type de salle *</label>
+        <select name="type_salle" required>
+            <option value="Standard">Standard</option>
+            <option value="Amphithéâtre">Amphithéâtre</option>
+            <option value="Salle de cours">Salle de cours</option>
+            <option value="Salle de réunion">Salle de réunion</option>
+            <option value="Laboratoire">Laboratoire</option>
+            <option value="Atelier">Atelier</option>
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label>Capacité *</label>
+        <input type="number" name="capacite" required min="1" placeholder="Ex: 30">
+    </div>
+    
+    <div class="form-group">
+        <label>Étage *</label>
+        <input type="number" name="etage" required value="0" placeholder="Ex: 1">
+    </div>
+    
+    <div class="form-group">
+        <label>Équipements</label>
+        <div style="border: 1px solid #e0e0e0; padding: 15px; border-radius: 8px; max-height: 200px; overflow-y: auto;">
+            {% if equipements %}
+                {% for equipement in equipements %}
+                <div style="margin-bottom: 8px;">
+                    <label style="font-weight: normal; cursor: pointer;">
+                        <input type="checkbox" name="equipements" value="{{ equipement.uid }}" style="width: auto; margin-right: 8px;">
+                        {{ equipement.nom }}
+                    </label>
+                </div>
+                {% endfor %}
+            {% else %}
+                <em>Aucun équipement disponible. <a href="{% url 'ajouter_equipement' %}">Ajoutez-en un !</a></em>
+            {% endif %}
+        </div>
+    </div>
+    
+    <button type="submit" class="btn btn-success">✅ Enregistrer</button>
+    <a href="{% url 'liste_salles' %}" class="btn">❌ Annuler</a>
+</form>
+
+{% endif %}
+
+{% endblock %}

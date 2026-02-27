@@ -1,0 +1,43 @@
+<!-- templates/batiments/liste.html -->
+{% extends 'base.html' %}
+
+{% block title %}Liste des Bâtiments{% endblock %}
+
+{% block content %}
+<h1>🏢 Liste des Bâtiments</h1>
+
+<a href="{% url 'ajouter_batiment' %}" class="btn btn-success">➕ Ajouter un bâtiment</a>
+
+{% if batiments %}
+<table>
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Description</th>
+            <th>Nombre de salles</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for batiment in batiments %}
+        <tr>
+            <td><strong>{{ batiment.nom }}</strong></td>
+            <td>{{ batiment.description|default:"—" }}</td>
+            <td>
+                <span class="badge badge-info">{{ batiment.nb_salles }} salle(s)</span>
+            </td>
+            <td>
+                <a href="{% url 'modifier_batiment' batiment.uid %}" class="btn btn-warning" style="padding: 8px 16px; font-size: 14px;">✏️ Modifier</a>
+                <a href="{% url 'supprimer_batiment' batiment.uid %}" class="btn btn-danger" style="padding: 8px 16px; font-size: 14px;" onclick="return confirm('Supprimer ce bâtiment ?{% if batiment.nb_salles > 0 %}\n⚠️ Attention: Ce bâtiment contient {{ batiment.nb_salles }} salle(s) !{% endif %}')">🗑️ Supprimer</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="alert alert-info" style="margin-top: 20px;">
+    Aucun bâtiment. <a href="{% url 'ajouter_batiment' %}">Créez-en un !</a>
+</div>
+{% endif %}
+
+{% endblock %}
